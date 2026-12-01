@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishing Installer</title>
+<meta name="description" content="Flash the Fishing and rainbow tic-tac-toe games onto a CYD or Freenove board from Chrome or Edge.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.1.0/dist/web/install-button.js?module"></script>
+<style>
+  :root { --bg: #eef6fb; --card: #ffffff; --ink: #14212b; --muted: #5a6b78; --line: #d3e2ec; --accent: #1e88c7; --accent-ink: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1a22; --card: #17252f; --ink: #e6eff5; --muted: #9db0bd; --line: #2b3d4a; --accent: #4fb3ea; --accent-ink: #0f1a22; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  p { margin: 4px 0 10px; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  a { color: var(--accent); }
+  esp-web-install-button { --esp-tools-button-color: var(--accent); --esp-tools-button-text-color: var(--accent-ink); --esp-tools-button-border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fishing</h1>
+  <p class="sub">A fishing game and a rainbow tic-tac-toe for ESP32 touchscreen boards. Built by James with his new buddy Claude.
+    Version <strong id="ver">&hellip;</strong></p>
+
+  <div class="card">
+    <p>Plug the board in with a USB data cable and click the button for your board, in <strong>Chrome or Edge</strong> on a computer.
+      This wipes the board, including the saved best score and WiFi. To update a board that's already on WiFi and keep its
+      score, use the <code>-app.bin</code> from the <a href="https://github.com/Grey-Lancaster/Fishing/releases/latest">latest release</a>
+      on the board's own update page instead.</p>
+    <p class="muted">Wrong CYD build? You get a white screen or odd colours. Nothing is damaged; flash the other one.
+      Freenove S3 board not found? Hold BOOT while plugging in.</p>
+  </div>
+
+  <div class="card"><h2>CYD 2.8&Prime; (ILI9341, one USB port)</h2>
+    <esp-web-install-button manifest="firmware/cyd28.json"></esp-web-install-button></div>
+  <div class="card"><h2>CYD 2.8&Prime; with two USB ports (ST7789)</h2>
+    <esp-web-install-button manifest="firmware/cyd28usb2.json"></esp-web-install-button></div>
+  <div class="card"><h2>Freenove ESP32 Display 4.0&Prime; (ESP32-32E, resistive touch)</h2>
+    <esp-web-install-button manifest="firmware/cyd40.json"></esp-web-install-button></div>
+  <div class="card"><h2>Freenove 4.0&Prime; FNK0104S (ESP32-S3)</h2>
+    <esp-web-install-button manifest="firmware/freenove4.json"></esp-web-install-button></div>
+  <div class="card"><h2>Freenove 2.8&Prime; FNK0104B/AB (ESP32-S3)</h2>
+    <esp-web-install-button manifest="firmware/freenove28.json"></esp-web-install-button></div>
+
+  <p class="muted">More projects for these boards: <a href="https://grey-lancaster.github.io/CYD-Installer/">CYD Installer</a>.
+    Source: <a href="https://github.com/Grey-Lancaster/Fishing">github.com/Grey-Lancaster/Fishing</a></p>
+</main>
+<script>
+fetch("firmware/cyd28.json", { cache: "no-cache" }).then(r => r.json())
+  .then(m => { document.getElementById("ver").textContent = m.version; })
+  .catch(() => { document.getElementById("ver").textContent = "latest"; });
+</script>
+</body>
+</html>

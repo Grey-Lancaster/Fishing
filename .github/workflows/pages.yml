@@ -1,0 +1,64 @@
+# Publishes the web installer (docs/index.html) to GitHub Pages with the factory images of the latest release.
+# Runs after every tagged release (called from build.yml) and can be run by hand from the Actions tab.
+name: Pages
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the latest release's factory images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/firmware
+          cp docs/index.html site/
+          TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "Latest release: $TAG"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*-factory.bin' -D site/firmware
+          ls -l site/firmware
+
+      - name: Write an esp-web-tools manifest per board
+        run: |
+          TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          python3 - "$TAG" <<'EOF'
+          import json, pathlib, sys
+          tag = sys.argv[1]
+          for f in sorted(pathlib.Path("site/firmware").glob("Fishing-*-factory.bin")):
+              env = f.name[len("Fishing-"):-len("-factory.bin")]
+              chip = "ESP32-S3" if env.startswith("freenove") else "ESP32"
+              manifest = {
+                  "name": f"Fishing {tag} ({env})",
+                  "version": tag.lstrip("v"),
+                  "new_install_prompt_erase": True,
+                  "builds": [{"chipFamily": chip, "improv": False, "parts": [{"path": f.name, "offset": 0}]}],
+              }
+              (f.parent / f"{env}.json").write_text(json.dumps(manifest, indent=2))
+              print(env, chip)
+          EOF
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

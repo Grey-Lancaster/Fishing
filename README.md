@@ -5,6 +5,8 @@ spinning rainbow-spiral splash and celebrations.
 
 **Built by James with his new buddy Claude.**
 
+**Easiest way to install:** open the [web installer](https://grey-lancaster.github.io/Fishing/) in Chrome or Edge, plug in the board and click its button. It's also in the [CYD Installer](https://grey-lancaster.github.io/CYD-Installer/) with my other projects.
+
 ## Games
 - **Fishing.** Tap the water: the boat sails there and drops the hook to that depth. When a fish bites, **hold** to reel
   it in and let go to ease the line; at 100% tension the line snaps. Small (10), medium (25), big (60) and the rare
